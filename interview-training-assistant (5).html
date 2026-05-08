@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面接官トレーニングアシスタント</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1a202c;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .mode-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            border: 3px solid transparent;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .mode-card .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .mode-card h3 {
+            color: #1a202c;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .mode-card p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .content-area {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        .qa-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .qa-item {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .qa-item:hover {
+            background: #edf2f7;
+            transform: translateX(4px);
+        }
+
+        .qa-item h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .qa-item p {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .qa-item.expanded {
+            background: #667eea;
+            color: white;
+        }
+
+        .qa-item.expanded h3,
+        .qa-item.expanded p {
+            color: white;
+        }
+
+        .category-section {
+            margin-bottom: 32px;
+        }
+
+        .category-section h2 {
+            color: #1a202c;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .test-question {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .test-question h3 {
+            color: #1a202c;
+            margin-bottom: 16px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea15;
+        }
+
+        .option.correct {
+            border-color: #48bb78;
+            background: #48bb7815;
+        }
+
+        .option.incorrect {
+            border-color: #f56565;
+            background: #f5656515;
+        }
+
+        .option input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .text-answer {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .text-answer:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 48px;
+        }
+
+        .score-display h2 {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 16px;
+        }
+
+        .score-display p {
+            font-size: 18px;
+            color: #718096;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .scenario-card {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .scenario-card h3 {
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .scenario-card p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .instruction-box {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .instruction-box h3 {
+            color: #92400e;
+            margin-bottom: 12px;
+        }
+
+        .instruction-box p {
+            color: #78350f;
+            line-height: 1.6;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .search-box {
+            margin-bottom: 24px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .answer-review {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .answer-review h4 {
+            color: #1a202c;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .answer-review p {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // 研修資料のQ&Aデータベース（前回と同じ）
+        const QA_DATABASE = {
+            basics: [
+                {
+                    q: "面接官トレーニングの目的は何ですか?",
+                    a: "面接官としての基本的な知識・スキルを習得し、公平で納得感のある採用判断を行うことです。優秀者の採用、高い採用確率、低い採用単価の実現を目指します。"
+                },
+                {
+                    q: "面接官の2つの主要な役割は何ですか?",
+                    a: "①応募者の見極め（スキル、志向性、人物像、価値観）と、②会社の魅力付け（会社の魅力、カルチャー、働く仲間、やりがい）です。両方をバランスよく行うことが重要です。"
+                },
+                {
+                    q: "面接は単なる合否判断ではないとはどういう意味ですか?",
+                    a: "面接は候補者との相互理解を深める場であり、入社後の活躍や定着を見極める重要な工程です。一方的な審査ではなく、双方向のコミュニケーションを通じて、お互いの入社後の姿をシミュレーションします。"
+                },
+                {
+                    q: "面接官の対応が候補者に与える影響はどの程度ですか?",
+                    a: "調査によると、面接官の対応で入社意欲や志望度に変化があった転職者は約8割にのぼります。面接官の態度一つで、優秀な候補者を逃す可能性があります。面接官は『会社の顔』として見られています。"
+                },
+                {
+                    q: "採用のあり方はどう変化していますか?",
+                    a: "【これまで】選別・企業が選ぶ・見極め →【これから】発掘・選んでもらう・双方向コミュニケーション・シミュレーション・入社意欲は一緒に作るもの、という変化が起きています。"
+                }
+            ],
+            ngQuestions: [
+                {
+                    q: "面接で絶対に聞いてはいけない質問は何ですか?",
+                    a: "①本籍・出生地、②家族構成・住宅状況、③結婚・出産の予定、④宗教・支持政党、⑤信条・人生観、⑥尊敬する人物、⑦社会運動（労働組合など）、⑧購読新聞・愛読書に関する質問は基本的人権の侵害となるためNGです。"
+                },
+                {
+                    q: "なぜ家族構成を聞いてはいけないのですか?",
+                    a: "家族の状況や住宅状況は本人に責任がなく、採否に影響させてはいけないためです。また個人情報保護の観点からも不適切です。"
+                },
+                {
+                    q: "個人情報を第三者に提供できるのはどんな場合ですか?",
+                    a: "必要な場合を除き、候補者の同意なく第三者に情報を開示してはいけません。法令に基づく場合や、採用活動を委託している企業（エージェント等）への提供、関係者への連絡・対応のために必要な範囲は除きます。候補者の友人からの問い合わせや家族への連絡は不可です。"
+                }
+            ],
+            techniques: [
+                {
+                    q: "STARモデルとは何ですか?",
+                    a: "候補者の回答を深掘りするフレームワークです。S（Situation:状況・背景）、T（Task:課題・役割）、A（Action:本人の行動）、R（Result:結果）の順で質問することで、具体的な行動や成果を引き出せます。"
+                },
+                {
+                    q: "雰囲気づくりが重要な理由は?",
+                    a: "①候補者の緊張を緩和し本来の力を発揮してもらうため、②候補者からより多くの情報を引き出すため、が主な理由です。ただし、単に「会社の魅力をアピールするため」や「面接官の評価をスムーズに行うため」だけが目的ではありません。"
+                },
+                {
+                    q: "候補者に安心感と信頼感を与えるために重要なことは?",
+                    a: "①共感する・寄り添う、②笑顔とやわらかい空気づくり、③候補者の話を真摯に傾聴する姿勢、④面接官自身の自己開示、が重要です。終始真剣な表情で向き合うのは、むしろ緊張を与えてしまうため適切ではありません。"
+                }
+            ],
+            attraction: [
+                {
+                    q: "動機付け・意向上げで不適切なものは?",
+                    a: "×会社の情報のみを一方的に伝える、×会社の魅力アピールのために現状より装飾して伝える、は不適切です。○候補者の話を積極的に聴く、○候補者の質問の意図を汲んで回答する、が正しいアプローチです。情報はオープンに、誠実に伝えることが大切です。"
+                }
+            ],
+            evaluation: [
+                {
+                    q: "アンコンシャスバイアスの例は?",
+                    a: "①確証バイアス（第一印象で判断し、その後の情報もその印象に合うように解釈）、②ハロー効果（一つの強みで全体を高評価）、③類似性バイアス（自分と似た人を好む）、④ステレオタイプバイアス（学歴等のグループで判断）、⑤同調バイアス（他者の意見に合わせる）、⑥色眼鏡（経歴・容姿で能力を判断）などがあります。"
+                }
+            ],
+            company: [
+                {
+                    q: "GMOインターネットグループの優秀人材の要素は?",
+                    a: "高IQ × 高EQ × 高AIQ です。高SQは含まれていません。"
+                },
+                {
+                    q: "当社のOneパートナー像は?",
+                    a: "①当事者である（オーナーシップを持ち、組織やチームに貢献）、②専門家である（社内外に通用する専門領域のプロフェッショナル）、③楽しむ人である（社会に根付く基盤サービスを生み出すことをワクワクの源泉とする）の3つです。"
+                },
+                {
+                    q: "当社の採用ポリシーで面接官が意識すべき点は?",
+                    a: "面接は『双方の情報交換の場』であり、対等な立場で相互理解をすることです。①入社後のミスマッチを避けるため情報はオープンに、②全ての方の応募に感謝し誠実な対応、③双方にとって良いご縁を感じることを大切にする、というポリシーを実践します。"
+                }
+            ],
+            process: [
+                {
+                    q: "面接の基本的な流れは?",
+                    a: "①導入（アイスブレイク、自己紹介）→②会社説明→③質疑応答（面接官から質問）→④逆質問（候補者から質問）→⑤クロージング（次のステップ説明、事務連絡）という流れが基本です。"
+                }
+            ]
+        };
+
+        // 実際のGoogle Formsテスト内容
+        const TEST_QUESTIONS = [
+            {
+                id: 1,
+                type: 'text',
+                question: "面接の目的について「合否判断」だけでなく、より具体的に説明してください。",
+                modelAnswer: "候補者との相互理解を深め、入社後の活躍や定着を見極めること。双方向のコミュニケーションを通じて、お互いの入社後の姿をシミュレーションする場。",
+                explanation: "面接は単なる合否判断ではありません。候補者との相互理解を深め、入社後の活躍・定着を見極める重要な工程です。「双方向」「シミュレーション」「入社後」などのキーワードが含まれていると良い回答です。"
+            },
+            {
+                id: 2,
+                type: 'multiple',
+                question: "面接官として、候補者に安心感と信頼感を与えるために重要なことは何ですか？当てはまるものをすべて選択してください。",
+                options: [
+                    "共感する、寄り添う",
+                    "笑顔とやわらかい空気づくり",
+                    "候補者の話を真摯に傾聴する姿勢",
+                    "面接官自身の自己開示",
+                    "終始真剣な表情で向き合う"
+                ],
+                correct: [0, 1, 2, 3],
+                explanation: "正解は1〜4です。「終始真剣な表情」は候補者を緊張させてしまうため不適切です。笑顔とやわらかい雰囲気で、共感・傾聴・自己開示をすることで、候補者が本音を話しやすくなります。"
+            },
+            {
+                id: 3,
+                type: 'single',
+                question: "面接において、候補者の同意なく第三者に個人情報を提供できるケースとして、最も適切なものはどれですか？",
+                options: [
+                    "採用選考の結果を家族に知らせる場合",
+                    "法令に基づく場合",
+                    "候補者の友人から問い合わせがあった場合",
+                    "採用活動を委託している企業に提供する場合"
+                ],
+                correct: 1,
+                explanation: "正解は「法令に基づく場合」です。採用活動を委託している企業（エージェント等）への提供は、関係者への連絡・対応のために必要な範囲として認められますが、家族や友人への連絡は候補者の同意が必要です。"
+            },
+            {
+                id: 4,
+                type: 'multiple',
+                question: "面接時に避けるべき質問として、適切なものをすべて選択してください。",
+                options: [
+                    "職務経歴",
+                    "家族構成",
+                    "宗教",
+                    "趣味"
+                ],
+                correct: [1, 2],
+                explanation: "正解は「家族構成」と「宗教」です。これらは本人に責任のない事項、または個人の自由に関わる事項であり、採否に影響させてはいけません。職務経歴と趣味は面接で質問しても問題ありません（ただし趣味は業務との関連性がある範囲で）。"
+            },
+            {
+                id: 5,
+                type: 'single',
+                question: "面接官の対応によって、候補者の入社意欲が変化すると回答した転職者の割合として、最も近いものはどれですか？",
+                options: [
+                    "約2割",
+                    "約4割",
+                    "約6割",
+                    "約8割"
+                ],
+                correct: 3,
+                explanation: "正解は「約8割」です。調査によると、面接官の対応で入社意欲や志望度に変化があった転職者は約8割にのぼります。面接官の影響力は非常に大きいことを認識する必要があります。"
+            },
+            {
+                id: 6,
+                type: 'single',
+                question: "従来の面接のあり方から、現在の面接のあり方への変化として、不適切なものはどれですか？",
+                options: [
+                    "企業が候補者を「選ぶ」から、候補者に「選んでもらう」へ",
+                    "面接の目的が「企業による見極め」から「双方向コミュニケーション」へ",
+                    "入社意欲は候補者に「求めるもの」から、一緒に「作るもの」へ",
+                    "候補者のスキルや経験のみを評価するようになった"
+                ],
+                correct: 3,
+                explanation: "正解は4番目です。「スキルや経験のみを評価」は不適切です。現在は、スキル・経験だけでなく、価値観、カルチャーフィット、志向性なども含めて総合的に評価します。評価の幅は広がっています。"
+            },
+            {
+                id: 7,
+                type: 'text',
+                question: "当社の採用ポリシーにおいて、面接官が最も意識すべき点は何ですか？",
+                modelAnswer: "面接は双方の情報交換の場であり、対等な立場で相互理解をすること。情報はオープンにし、誠実な対応を心がける。",
+                explanation: "採用ポリシーの核心は「双方の情報交換の場」「対等な立場」「相互理解」です。情報をオープンにすること、誠実な対応、お顔合わせの時間を大切にすることが重要です。"
+            },
+            {
+                id: 8,
+                type: 'text',
+                question: "当社の採用において、候補者との相互理解を深めるために、面接官が心がけるべきことを3つ挙げてください。",
+                modelAnswer: "①情報はオープンにする、②全ての方の応募に感謝し誠実な対応をする、③双方にとって良いご縁を感じることを大切にする",
+                explanation: "採用ポリシーに明記されている3つのポイントです。これらを実践することで、候補者との信頼関係が構築できます。"
+            },
+            {
+                id: 9,
+                type: 'text',
+                question: "当社のOneパートナー像を3つ挙げてください。",
+                modelAnswer: "①当事者である、②専門家である、③楽しむ人である",
+                explanation: "Oneパートナー像の3つの柱です。①当事者である（オーナーシップ）、②専門家である（プロフェッショナル）、③楽しむ人である（ワクワク）を覚えておきましょう。"
+            },
+            {
+                id: 10,
+                type: 'single',
+                question: "GMOインターネットグループが掲げる「優秀人材」の要素として、適切でないものはどれですか？",
+                options: [
+                    "高IQ",
+                    "高EQ",
+                    "高AIQ",
+                    "高SQ"
+                ],
+                correct: 3,
+                explanation: "正解は「高SQ」です。GMOインターネットグループの優秀人材の定義は「高IQ × 高EQ × 高AIQ」です。SQは含まれていません。"
+            },
+            {
+                id: 11,
+                type: 'single',
+                question: "面接において、雰囲気づくりが重要な理由として、最も不適切なものはどれですか？",
+                options: [
+                    "候補者の緊張を緩和し、本来の力を発揮してもらうため",
+                    "候補者からより多くの情報を引き出すため",
+                    "会社の魅力を最大限にアピールするため",
+                    "面接官の評価をスムーズに行うため"
+                ],
+                correct: 3,
+                explanation: "正解は「面接官の評価をスムーズに行うため」です。雰囲気づくりの目的は、①候補者の緊張緩和、②情報を引き出す、ことが主です。面接官側の都合（評価のしやすさ）が第一目的ではありません。"
+            },
+            {
+                id: 12,
+                type: 'text',
+                question: "面接官が候補者に対して示すべき適切な態度・マナーを3つ挙げてください。",
+                modelAnswer: "①時間を守る（5分前入室）、②笑顔と柔らかい表情、③相槌・うなずき、④候補者の話を遮らない、⑤年下でもタメ口NG、⑥面接に集中する（他の作業をしない）など",
+                explanation: "基本的なマナー（時間厳守、挨拶、身だしなみ）に加えて、表情・視線・傾聴姿勢・言葉遣いなどが重要です。3つ以上挙げられていればOKです。"
+            },
+            {
+                id: 13,
+                type: 'multiple',
+                question: "候補者の動機付け・意向上げをするために、不適切なものをすべて選択してください。",
+                options: [
+                    "候補者の話を積極的に聴く",
+                    "候補者の質問の意図を汲んで回答する",
+                    "会社の情報のみを一方的に伝える",
+                    "会社の魅力アピールのため、現状より少しだけ装飾して伝える"
+                ],
+                correct: [2, 3],
+                explanation: "正解は3と4です。一方的な情報提供や、事実を装飾することは不適切です。双方向のコミュニケーションと、誠実な情報開示が重要です。"
+            },
+            {
+                id: 14,
+                type: 'text',
+                question: "面接において、評価に影響を与える可能性があるアンコンシャスバイアスの例を3つ挙げてください。",
+                modelAnswer: "①確証バイアス、②ハロー効果、③類似性バイアス、④ステレオタイプバイアス、⑤同調バイアス、⑥色眼鏡など",
+                explanation: "無意識の偏見は評価の公平性を損ないます。自分がどのようなバイアスを持ちやすいか認識し、客観的な評価を心がけることが重要です。"
+            },
+            {
+                id: 15,
+                type: 'text',
+                question: "新任面接官として、今後の面接であなたが最も重視したいことを3つ挙げてください。",
+                modelAnswer: "（自由記述）例：①候補者の話を傾聴する、②双方向のコミュニケーション、③公平な評価、④魅力付け、⑤雰囲気づくりなど",
+                explanation: "これは自由記述問題です。研修で学んだことを踏まえて、あなた自身が重視したいポイントを3つ挙げてください。"
+            },
+            {
+                id: 16,
+                type: 'text',
+                question: "今回の面接官レクチャーを受けての率直なご感想・フィードバックをお願いします。",
+                modelAnswer: "（自由記述・アンケート）",
+                explanation: "これはアンケート項目です。率直な感想をお聞かせください。"
+            }
+        ];
+
+        function App() {
+            const [activeMode, setActiveMode] = useState(null);
+            const [expandedQA, setExpandedQA] = useState(null);
+            const [testAnswers, setTestAnswers] = useState({});
+            const [showTestResults, setShowTestResults] = useState(false);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [userName, setUserName] = useState('');
+
+            const handleQAClick = (category, index) => {
+                const key = `${category}-${index}`;
+                setExpandedQA(expandedQA === key ? null : key);
+            };
+
+            const handleSingleAnswer = (questionId, optionIndex) => {
+                if (!showTestResults) {
+                    setTestAnswers(prev => ({
+                        ...prev,
+                        [questionId]: optionIndex
+                    }));
+                }
+            };
+
+            const handleMultipleAnswer = (questionId, optionIndex) => {
+                if (!showTestResults) {
+                    setTestAnswers(prev => {
+                        const current = prev[questionId] || [];
+                        const newAnswer = current.includes(optionIndex)
+                            ? current.filter(i => i !== optionIndex)
+                            : [...current, optionIndex];
+                        return {
+                            ...prev,
+                            [questionId]: newAnswer
+                        };
+                    });
+                }
+            };
+
+            const handleTextAnswer = (questionId, value) => {
+                if (!showTestResults) {
+                    setTestAnswers(prev => ({
+                        ...prev,
+                        [questionId]: value
+                    }));
+                }
+            };
+
+            const isQuestionAnswered = (question) => {
+                const answer = testAnswers[question.id];
+                if (question.type === 'text') {
+                    return answer && answer.trim().length > 0;
+                } else if (question.type === 'multiple') {
+                    return answer && answer.length > 0;
+                } else {
+                    return answer !== undefined;
+                }
+            };
+
+            const submitTest = () => {
+                setShowTestResults(true);
+            };
+
+            const calculateScore = () => {
+                let totalPoints = 0;
+                let earnedPoints = 0;
+
+                TEST_QUESTIONS.forEach(q => {
+                    if (q.id === 16) return; // アンケートは採点対象外
+
+                    if (q.type === 'single') {
+                        totalPoints += 10;
+                        if (testAnswers[q.id] === q.correct) {
+                            earnedPoints += 10;
+                        }
+                    } else if (q.type === 'multiple') {
+                        totalPoints += 10;
+                        const userAnswer = testAnswers[q.id] || [];
+                        const correctAnswer = q.correct;
+                        
+                        const correctSelections = userAnswer.filter(a => correctAnswer.includes(a)).length;
+                        const incorrectSelections = userAnswer.filter(a => !correctAnswer.includes(a)).length;
+                        const missedSelections = correctAnswer.filter(a => !userAnswer.includes(a)).length;
+                        
+                        if (incorrectSelections === 0 && missedSelections === 0) {
+                            earnedPoints += 10;
+                        } else if (correctSelections > 0 && incorrectSelections === 0) {
+                            earnedPoints += Math.floor(10 * (correctSelections / correctAnswer.length));
+                        }
+                    } else if (q.type === 'text') {
+                        totalPoints += 10;
+                        const answer = (testAnswers[q.id] || '').trim();
+                        if (answer.length >= 20) {
+                            earnedPoints += 10;
+                        } else if (answer.length >= 10) {
+                            earnedPoints += 5;
+                        }
+                    }
+                });
+
+                return {
+                    earned: earnedPoints,
+                    total: totalPoints,
+                    percentage: Math.round((earnedPoints / totalPoints) * 100)
+                };
+            };
+
+            const resetMode = () => {
+                setActiveMode(null);
+                setExpandedQA(null);
+                setTestAnswers({});
+                setShowTestResults(false);
+                setSearchTerm('');
+            };
+
+            const filterQA = (qaList) => {
+                if (!searchTerm) return qaList;
+                return qaList.filter(qa => 
+                    qa.q.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    qa.a.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            };
+
+            const answeredCount = TEST_QUESTIONS.filter(q => isQuestionAnswered(q)).length;
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>🎓 AI面接官トレーニングアシスタント</h1>
+                        <p>GMOグローバルサイン・HD 面接官トレーニング資料 Ver.2 対応</p>
+                    </div>
+
+                    {!activeMode ? (
+                        <div className="mode-selector">
+                            <div className="mode-card" onClick={() => setActiveMode('learning')}>
+                                <div className="icon">📚</div>
+                                <h3>学習モード</h3>
+                                <p>研修資料の重要ポイントをQ&A形式で学習できます。基本知識、NG質問、STARモデル、魅力付けなど、カテゴリ別に整理されています。</p>
+                            </div>
+
+                            <div className="mode-card" onClick={() => setActiveMode('test')}>
+                                <div className="icon">✅</div>
+                                <h3>テストモード</h3>
+                                <p>実際の理解度テスト（16問）で知識を確認できます。選択式・記述式の混合形式で、実践的な理解度をチェックします。</p>
+                            </div>
+
+                            <div className="mode-card" onClick={() => setActiveMode('roleplay')}>
+                                <div className="icon">🎭</div>
+                                <h3>ロールプレイ準備</h3>
+                                <p>実践的な面接シナリオを確認できます。実際のロールプレイは、Claudeチャットで「面接ロープレをしたい」と話しかけてください。</p>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="content-area">
+                            <button className="btn" onClick={resetMode} style={{marginBottom: '20px'}}>
+                                ← モード選択に戻る
+                            </button>
+
+                            {activeMode === 'learning' && (
+                                <div>
+                                    <h2 style={{marginBottom: '24px'}}>📚 学習モード</h2>
+                                    
+                                    <div className="search-box">
+                                        <input 
+                                            type="text"
+                                            placeholder="🔍 キーワードで検索（例：STAR、NG質問、バイアス）"
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                        />
+                                    </div>
+
+                                    <p style={{color: '#718096', marginBottom: '16px', fontSize: '14px'}}>
+                                        💡 質問をクリックすると回答が表示されます
+                                    </p>
+                                    
+                                    {Object.entries(QA_DATABASE).map(([categoryKey, qaList]) => {
+                                        const filtered = filterQA(qaList);
+                                        if (filtered.length === 0) return null;
+
+                                        const categoryNames = {
+                                            basics: '🎯 基本事項',
+                                            ngQuestions: '🚫 NG質問・個人情報',
+                                            techniques: '🎯 面接テクニック',
+                                            attraction: '✨ 魅力付け・動機付け',
+                                            evaluation: '📊 評価・バイアス',
+                                            company: '🏢 会社ポリシー・人物像',
+                                            process: '📋 プロセス'
+                                        };
+
+                                        return (
+                                            <div key={categoryKey} className="category-section">
+                                                <h2>{categoryNames[categoryKey]}</h2>
+                                                <div className="qa-grid">
+                                                    {filtered.map((qa) => {
+                                                        const originalIdx = qaList.indexOf(qa);
+                                                        return (
+                                                            <div 
+                                                                key={originalIdx} 
+                                                                className={`qa-item ${expandedQA === `${categoryKey}-${originalIdx}` ? 'expanded' : ''}`}
+                                                                onClick={() => handleQAClick(categoryKey, originalIdx)}
+                                                            >
+                                                                <h3>Q: {qa.q}</h3>
+                                                                {expandedQA === `${categoryKey}-${originalIdx}` && <p>{qa.a}</p>}
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+
+                                    <div className="instruction-box" style={{marginTop: '32px'}}>
+                                        <h3>💬 より詳しい質問がある場合</h3>
+                                        <p>このチャットに戻って、Claudeに直接質問してください。<br/>
+                                        例：「STARモデルの具体的な質問例をもっと教えて」「ハロー効果を避ける方法は？」</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeMode === 'test' && (
+                                <div>
+                                    <h2 style={{marginBottom: '20px'}}>✅ 理解度テスト</h2>
+                                    
+                                    <div className="instruction-box" style={{marginBottom: '24px'}}>
+                                        <h3>📋 テストについて</h3>
+                                        <p>
+                                            • 全16問（選択式10問、記述式6問）<br/>
+                                            • 合格ライン: 80点以上<br/>
+                                            • 何度でも受験可能<br/>
+                                            • 記述式は20文字以上で満点
+                                        </p>
+                                    </div>
+                                    
+                                    {!showTestResults ? (
+                                        <>
+                                            <div className="test-question">
+                                                <h3>氏名をご記載ください。</h3>
+                                                <input
+                                                    type="text"
+                                                    className="text-answer"
+                                                    style={{minHeight: '40px'}}
+                                                    value={userName}
+                                                    onChange={(e) => setUserName(e.target.value)}
+                                                    placeholder="山田 太郎"
+                                                />
+                                            </div>
+
+                                            <div className="progress-bar">
+                                                <div 
+                                                    className="progress-fill" 
+                                                    style={{width: `${(answeredCount / TEST_QUESTIONS.length) * 100}%`}}
+                                                />
+                                            </div>
+                                            <p style={{color: '#718096', marginBottom: '24px', textAlign: 'center'}}>
+                                                {answeredCount} / {TEST_QUESTIONS.length} 問回答済み
+                                            </p>
+                                            
+                                            {TEST_QUESTIONS.map((q, idx) => (
+                                                <div key={q.id} className="test-question">
+                                                    <h3>問{idx + 1}. {q.question}</h3>
+                                                    
+                                                    {q.type === 'single' && (
+                                                        <div className="options">
+                                                            {q.options.map((option, optIdx) => (
+                                                                <div
+                                                                    key={optIdx}
+                                                                    className={`option ${testAnswers[q.id] === optIdx ? 'selected' : ''}`}
+                                                                    onClick={() => handleSingleAnswer(q.id, optIdx)}
+                                                                >
+                                                                    {option}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+
+                                                    {q.type === 'multiple' && (
+                                                        <div className="options">
+                                                            {q.options.map((option, optIdx) => (
+                                                                <div
+                                                                    key={optIdx}
+                                                                    className={`option ${(testAnswers[q.id] || []).includes(optIdx) ? 'selected' : ''}`}
+                                                                    onClick={() => handleMultipleAnswer(q.id, optIdx)}
+                                                                >
+                                                                    <input 
+                                                                        type="checkbox" 
+                                                                        checked={(testAnswers[q.id] || []).includes(optIdx)}
+                                                                        readOnly
+                                                                    />
+                                                                    {option}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+
+                                                    {q.type === 'text' && (
+                                                        <textarea
+                                                            className="text-answer"
+                                                            value={testAnswers[q.id] || ''}
+                                                            onChange={(e) => handleTextAnswer(q.id, e.target.value)}
+                                                            placeholder={q.id === 16 ? "率直なご感想をお聞かせください" : "できるだけ具体的に記述してください"}
+                                                        />
+                                                    )}
+                                                </div>
+                                            ))}
+                                            
+                                            <button 
+                                                className="btn" 
+                                                onClick={submitTest}
+                                                disabled={answeredCount < TEST_QUESTIONS.length || !userName.trim()}
+                                                style={{width: '100%', marginTop: '20px'}}
+                                            >
+                                                {!userName.trim() 
+                                                    ? '氏名を入力してください'
+                                                    : answeredCount < TEST_QUESTIONS.length 
+                                                    ? `すべての問題に回答してください (残り${TEST_QUESTIONS.length - answeredCount}問)`
+                                                    : '採点する'}
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <div className="score-display">
+                                                <p style={{fontSize: '16px', color: '#718096', marginBottom: '8px'}}>
+                                                    {userName} さんの結果
+                                                </p>
+                                                <h2>{calculateScore().percentage}点</h2>
+                                                <p>{calculateScore().earned}/{calculateScore().total}点獲得</p>
+                                                {calculateScore().percentage >= 80 && (
+                                                    <p style={{color: '#48bb78', marginTop: '16px', fontSize: '20px'}}>
+                                                        🎉 合格です！素晴らしい！
+                                                    </p>
+                                                )}
+                                                {calculateScore().percentage >= 60 && calculateScore().percentage < 80 && (
+                                                    <p style={{color: '#f59e0b', marginTop: '16px', fontSize: '18px'}}>
+                                                        📖 もう少し！学習モードで復習してから再挑戦してください
+                                                    </p>
+                                                )}
+                                                {calculateScore().percentage < 60 && (
+                                                    <p style={{color: '#f56565', marginTop: '16px', fontSize: '18px'}}>
+                                                        📚 学習モードでしっかり復習してから再挑戦しましょう
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            {calculateScore().percentage >= 80 && (
+                                                <div style={{
+                                                    background: '#f0fdf4',
+                                                    border: '2px solid #48bb78',
+                                                    borderRadius: '12px',
+                                                    padding: '20px',
+                                                    marginBottom: '24px',
+                                                    textAlign: 'center'
+                                                }}>
+                                                    <h3 style={{color: '#166534', marginBottom: '8px'}}>
+                                                        ✅ 次のステップ
+                                                    </h3>
+                                                    <p style={{color: '#15803d'}}>
+                                                        この結果画面のスクリーンショットを撮って、<br/>
+                                                        Slack #面接官トレーニング チャンネルに投稿してください。<br/>
+                                                        HR担当者が最終MTGの日程を調整します。
+                                                    </p>
+                                                </div>
+                                            )}
+                                            
+                                            <div style={{marginBottom: '24px'}}>
+                                                <h3 style={{marginBottom: '16px'}}>📝 解答と解説</h3>
+                                                {TEST_QUESTIONS.map((q, idx) => {
+                                                    let isCorrect = false;
+                                                    let partialCredit = false;
+
+                                                    if (q.type === 'single') {
+                                                        isCorrect = testAnswers[q.id] === q.correct;
+                                                    } else if (q.type === 'multiple') {
+                                                        const userAnswer = testAnswers[q.id] || [];
+                                                        const correctAnswer = q.correct;
+                                                        isCorrect = userAnswer.length === correctAnswer.length && 
+                                                                    userAnswer.every(a => correctAnswer.includes(a));
+                                                        partialCredit = !isCorrect && userAnswer.some(a => correctAnswer.includes(a)) &&
+                                                                       !userAnswer.some(a => !correctAnswer.includes(a));
+                                                    } else if (q.type === 'text') {
+                                                        const answer = (testAnswers[q.id] || '').trim();
+                                                        isCorrect = answer.length >= 20;
+                                                        partialCredit = answer.length >= 10 && answer.length < 20;
+                                                    }
+
+                                                    return (
+                                                        <div key={q.id} className="test-question">
+                                                            <h3>
+                                                                問{idx + 1}. {q.question}
+                                                                {q.id !== 16 && (
+                                                                    <span className="badge" style={{
+                                                                        background: isCorrect ? '#48bb78' : partialCredit ? '#f59e0b' : '#f56565'
+                                                                    }}>
+                                                                        {isCorrect ? '正解' : partialCredit ? '部分点' : q.type === 'text' ? '要復習' : '不正解'}
+                                                                    </span>
+                                                                )}
+                                                            </h3>
+                                                            
+                                                            {q.type === 'single' && (
+                                                                <div className="options">
+                                                                    {q.options.map((option, optIdx) => (
+                                                                        <div
+                                                                            key={optIdx}
+                                                                            className={`option ${
+                                                                                optIdx === q.correct ? 'correct' : 
+                                                                                testAnswers[q.id] === optIdx ? 'incorrect' : ''
+                                                                            }`}
+                                                                        >
+                                                                            {option}
+                                                                            {optIdx === q.correct && ' ✓ 正解'}
+                                                                            {testAnswers[q.id] === optIdx && optIdx !== q.correct && ' ✗ あなたの回答'}
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+
+                                                            {q.type === 'multiple' && (
+                                                                <div className="options">
+                                                                    {q.options.map((option, optIdx) => (
+                                                                        <div
+                                                                            key={optIdx}
+                                                                            className={`option ${
+                                                                                q.correct.includes(optIdx) ? 'correct' : 
+                                                                                (testAnswers[q.id] || []).includes(optIdx) ? 'incorrect' : ''
+                                                                            }`}
+                                                                        >
+                                                                            <input 
+                                                                                type="checkbox" 
+                                                                                checked={q.correct.includes(optIdx)}
+                                                                                readOnly
+                                                                            />
+                                                                            {option}
+                                                                            {q.correct.includes(optIdx) && ' ✓ 正解'}
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+
+                                                            {q.type === 'text' && (
+                                                                <div className="answer-review">
+                                                                    <h4>あなたの回答:</h4>
+                                                                    <p>{testAnswers[q.id] || '（未回答）'}</p>
+                                                                    <h4 style={{marginTop: '12px'}}>模範解答例:</h4>
+                                                                    <p>{q.modelAnswer}</p>
+                                                                </div>
+                                                            )}
+
+                                                            <div style={{
+                                                                marginTop: '12px', 
+                                                                padding: '16px', 
+                                                                background: 'white', 
+                                                                borderRadius: '8px',
+                                                                borderLeft: `4px solid ${isCorrect ? '#48bb78' : partialCredit ? '#f59e0b' : '#667eea'}`
+                                                            }}>
+                                                                <strong>📖 解説：</strong><br/>
+                                                                {q.explanation}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                            
+                                            <button 
+                                                className="btn" 
+                                                onClick={() => {
+                                                    setTestAnswers({});
+                                                    setShowTestResults(false);
+                                                    setUserName('');
+                                                }}
+                                                style={{width: '100%'}}
+                                            >
+                                                もう一度挑戦する
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeMode === 'roleplay' && (
+                                <div>
+                                    <h2 style={{marginBottom: '20px'}}>🎭 ロールプレイ準備</h2>
+                                    
+                                    <div className="instruction-box">
+                                        <h3>📌 ロールプレイの進め方</h3>
+                                        <p>
+                                            <strong>1.</strong> 下記のシナリオを確認<br/>
+                                            <strong>2.</strong> このチャット（Claude）に戻る<br/>
+                                            <strong>3.</strong> シナリオ名を伝えて「面接ロールプレイをしたい」と伝える<br/>
+                                            <strong>4.</strong> Claudeが候補者役として応答します<br/>
+                                            <strong>5.</strong> 面接終了後に「フィードバックをください」と伝えると、詳細な評価が得られます
+                                        </p>
+                                    </div>
+
+                                    <div className="category-section">
+                                        <h2>シナリオ一覧</h2>
+                                        
+                                        <div className="scenario-card">
+                                            <h3>シナリオ1: エンジニア中途採用（即戦力）</h3>
+                                            <p><strong>概要：</strong>5年のWeb開発経験を持つエンジニアの一次面接</p>
+                                            <p style={{marginTop: '8px'}}>
+                                                <strong>候補者ペルソナ：</strong>
+                                                現職では裁量が少なく、新しい技術にチャレンジしたいと考えている。ワークライフバランスも重視。やや控えめな性格。
+                                            </p>
+                                            <div style={{marginTop: '12px', padding: '12px', background: 'white', borderRadius: '8px', fontSize: '13px'}}>
+                                                <strong>💡 練習ポイント：</strong><br/>
+                                                • 技術スキルの深掘り（STARモデル活用）<br/>
+                                                • 転職理由の確認<br/>
+                                                • 魅力付け（技術チャレンジの機会を伝える）
+                                            </div>
+                                        </div>
+
+                                        <div className="scenario-card">
+                                            <h3>シナリオ2: 営業職（異業種からの転職）</h3>
+                                            <p><strong>概要：</strong>異業種から営業職へのキャリアチェンジ希望者</p>
+                                            <p style={{marginTop: '8px'}}>
+                                                <strong>候補者ペルソナ：</strong>
+                                                前職では販売職。対人スキルには自信があるが、法人営業は未経験。成長意欲は高いが、不安も抱えている。
+                                            </p>
+                                            <div style={{marginTop: '12px', padding: '12px', background: 'white', borderRadius: '8px', fontSize: '13px'}}>
+                                                <strong>💡 練習ポイント：</strong><br/>
+                                                • ポテンシャルの見極め<br/>
+                                                • 不安の払拭<br/>
+                                                • 前職スキルの活かし方を提示
+                                            </div>
+                                        </div>
+
+                                        <div className="scenario-card">
+                                            <h3>シナリオ3: マネージャー候補（経験豊富）</h3>
+                                            <p><strong>概要：</strong>10年以上のマネジメント経験を持つ候補者の最終面接</p>
+                                            <p style={{marginTop: '8px'}}>
+                                                <strong>候補者ペルソナ：</strong>
+                                                複数社でマネジメント経験あり。自信家でやや話が長い傾向。年収や裁量範囲を重視している。
+                                            </p>
+                                            <div style={{marginTop: '12px', padding: '12px', background: 'white', borderRadius: '8px', fontSize: '13px'}}>
+                                                <strong>💡 練習ポイント：</strong><br/>
+                                                • 話の長さのコントロール<br/>
+                                                • マネジメントスタイルの確認<br/>
+                                                • カルチャーフィットの見極め
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="instruction-box" style={{background: '#dbeafe', borderColor: '#3b82f6'}}>
+                                        <h3 style={{color: '#1e3a8a'}}>🎯 Claudeチャットで伝える例文</h3>
+                                        <p style={{color: '#1e40af'}}>
+                                            「シナリオ1: エンジニア中途採用で面接ロールプレイをしたい」<br/><br/>
+                                            と伝えるだけでOKです。Claudeが候補者役として応答します。
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
